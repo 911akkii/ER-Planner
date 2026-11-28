@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Planner | THE AKKI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter','ui-sans-serif','system-ui'] } } } };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { background: radial-gradient(ellipse at 12% 0%, #18265a 0, transparent 35%), radial-gradient(ellipse at 90% 15%, #3b1761 0, transparent 30%), #080d1b; color:#eef2ff; }
+    .glass { background:linear-gradient(145deg,rgba(30,41,75,.78),rgba(13,20,42,.76)); border:1px solid rgba(148,163,255,.17); box-shadow:0 18px 50px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07); backdrop-filter:blur(18px); }
+    .tile { transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; transform-style:preserve-3d; }
+    .tile:hover { transform:perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-5px); box-shadow:0 24px 55px rgba(59,130,246,.16); border-color:rgba(129,140,248,.48); }
+    .navbtn { color:#9eacd0; transition:.2s; }
+    .navbtn.active,.navbtn:hover { color:white; background:linear-gradient(90deg,rgba(99,102,241,.25),rgba(56,189,248,.08)); border:1px solid rgba(129,140,248,.2); }
+    .field { background:rgba(5,10,25,.55); border:1px solid rgba(148,163,255,.2); color:#eef2ff; border-radius:12px; padding:10px 12px; outline:none; width:100%; }
+    .field:focus { border-color:#818cf8; box-shadow:0 0 0 3px rgba(99,102,241,.14); }
+    .btn { background:linear-gradient(110deg,#6366f1,#06b6d4); color:white; border-radius:12px; padding:10px 14px; font-weight:700; transition:.2s; }
+    .btn:hover { transform:translateY(-2px); filter:brightness(1.12); }
+    .muted { color:#91a0c4; }
+    .progress { background:linear-gradient(90deg,#818cf8,#22d3ee); }
+    .page { display:none; } .page.active { display:block; }
+    .daycol { min-height:130px; border:1px dashed rgba(148,163,184,.2); border-radius:12px; padding:8px; }
+    .studyblock { cursor:grab; background:rgba(99,102,241,.2); border:1px solid rgba(129,140,248,.45); border-radius:9px; padding:7px; margin:5px 0; font-size:11px; }
+    .studyblock:active { cursor:grabbing; }
+    .ring { background:conic-gradient(#22d3ee var(--p),rgba(148,163,184,.12) 0); }
+    .light { background:#eef2ff; color:#17203a; }
+    .light .glass { background:rgba(255,255,255,.82); border-color:#dbe3f5; color:#17203a; }
+    .light .muted { color:#64748b; } .light .field { background:white;color:#17203a;border-color:#cbd5e1; }
+    .light .navbtn { color:#64748b; } .light .navbtn.active,.light .navbtn:hover { color:#312e81; }
+    @media(max-width:768px){ .sidebar{display:none}.mobile-nav{display:flex!important}.mainwrap{padding:16px!important}.daycol{min-height:100px} }
+  </style>
+</head>
+<body class="min-h-screen">
+<div class="flex min-h-screen">
+  <aside class="sidebar w-64 p-5 flex flex-col gap-7 border-r border-indigo-300/10">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-400 grid place-items-center text-xl shadow-lg shadow-indigo-500/30">⚡</div>
+      <div><div class="font-extrabold tracking-tight">X <span class="text-cyan-300">Planner</span></div><div class="text-xs muted">Your engineering command center</div></div>
+    </div>
+    <div>
+      <div class="text-[10px] uppercase tracking-[.2em] muted mb-3">Workspace</div>
+      <nav class="space-y-1" id="sideNav">
+        <button class="navbtn active w-full text-left rounded-xl px-3 py-3 text-sm" data-page="dashboard">◈ &nbsp; Dashboard</button>
+        <button class="navbtn w-full text-left rounded-xl px-3 py-3 text-sm" data-page="timetable">▦ &nbsp; Class timetable</button>
+        <button class="navbtn w-full text-left rounded-xl px-3 py-3 text-sm" data-page="attendance">◷ &nbsp; Attendance tracker</button>
+        <button class="navbtn w-full text-left rounded-xl px-3 py-3 text-sm" data-page="focus">◎ &nbsp; Focus room</button>
+        <button class="navbtn w-full text-left rounded-xl px-3 py-3 text-sm" data-page="exam">✦ &nbsp; Exam strategy</button>
+        <button class="navbtn w-full text-left rounded-xl px-3 py-3 text-sm" data-page="vault">▤ &nbsp; Resource vault</button>
+      </nav>
+    </div>
+    <div class="glass rounded-2xl p-4 mt-auto">
+      <div class="text-xs muted">BUILT FOR ENGINEERS</div><div class="font-bold mt-1">Think. Build. Achieve.</div>
+      <div class="text-xs muted mt-2">Stay consistent, one session at a time.</div>
+    </div>
+    <div class="text-xs muted text-center">Developed by <b class="text-cyan-300">THE AKKI</b></div>
+  </aside>
+
+  <main class="mainwrap flex-1 min-w-0 p-7 lg:p-9">
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div><div class="text-xs uppercase tracking-[.22em] text-cyan-300 mb-1">STUDENT WORKSPACE / 2026</div><h1 id="pageTitle" class="text-2xl md:text-3xl font-extrabold">Good evening, engineer <span>✦</span></h1><p class="muted text-sm mt-1">Make today count. Your next breakthrough starts here.</p></div>
+      <div class="flex items-center gap-2">
+        <select id="branch" class="field !w-auto text-sm" aria-label="Select engineering branch">
+          <option value="CS">Computer Science (CS)</option><option value="ECE">Electronics & Communication (ECE)</option><option value="EE">Electrical (EE)</option><option value="Civil">Civil Engineering</option>
+        </select>
+        <button id="themeToggle" class="glass rounded-xl px-3 py-2 text-sm" title="Toggle light mode">☼</button>
+      </div>
+    </header>
+
+    <section id="dashboard" class="page active space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="glass tile rounded-2xl p-5"><div class="muted text-xs">FOCUS TIME TODAY</div><div id="focusStat" class="text-3xl font-extrabold mt-2">0h 00m</div><div class="text-xs text-cyan-300 mt-2">◉ Deep work sessions</div></div>
+        <div class="glass tile rounded-2xl p-5"><div class="muted text-xs">WEEKLY TARGET</div><div class="text-3xl font-extrabold mt-2"><span id="weekHours">0</span><span class="text-base muted"> / 25h</span></div><div class="h-2 bg-slate-700/60 rounded-full mt-3 overflow-hidden"><div id="weekBar" class="progress h-full rounded-full" style="width:0%"></div></div></div>
+        <div class="glass tile rounded-2xl p-5"><div class="muted text-xs">TASKS COMPLETED</div><div class="text-3xl font-extrabold mt-2"><span id="taskCount">0</span><span class="text-base muted"> / <span id="taskTotal">0</span></span></div><div class="text-xs text-emerald-300 mt-2">✓ Keep the momentum</div></div>
+        <div class="glass tile rounded-2xl p-5"><div class="muted text-xs">ATTENDANCE AVERAGE</div><div id="attendanceStat" class="text-3xl font-extrabold mt-2">—</div><div class="text-xs muted mt-2">Across tracked subjects</div></div>
+      </div>
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <div class="glass rounded-2xl p-5 xl:col-span-2">
+          <div class="flex justify-between items-center mb-4"><div><h2 class="font-bold text-lg">Today's mission</h2><p class="muted text-xs">Small wins compound into big results.</p></div><span class="text-xs text-cyan-300" id="todayDate"></span></div>
+          <form id="taskForm" class="flex gap-2 mb-4"><input id="taskInput" class="field" placeholder="Add a study goal…" required><button class="btn whitespace-nowrap">+ Add</button></form>
+          <div id="taskList" class="space-y-2"></div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <h2 class="font-bold text-lg">Branch starter pack</h2><p class="muted text-xs mt-1">Suggested topics for your branch</p>
+          <div id="syllabus" class="mt-4 space-y-3"></div>
+          <div class="mt-5 p-3 rounded-xl bg-indigo-500/10 border border-indigo-400/20 text-xs muted">Tip: Pick one topic and schedule a 25-minute focus block.</div>
+        </div>
+      </div>
+      <div class="glass rounded-2xl p-5">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4"><div><h2 class="font-bold text-lg">Study block calendar</h2><p class="muted text-xs">Drag blocks between days or add a new block.</p></div><button class="btn text-sm" id="addBlock">＋ Add study block</button></div>
+        <div id="calendar" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+      </div>
+      <div class="glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div><div class="text-xs text-cyan-300 uppercase tracking-widest">UP NEXT</div><h2 class="font-bold text-lg mt-1" id="nextClassName">No class scheduled</h2><p class="muted text-sm" id="nextClassTime">Add a class in your timetable to see the countdown.</p></div>
+        <div class="text-right"><div id="countdown" class="text-2xl font-extrabold tabular-nums">--:--:--</div><div class="muted text-xs">time until next class</div></div>
+      </div>
+    </section>
+
+    <section id="timetable" class="page space-y-5">
+      <div class="glass rounded-2xl p-5"><div class="flex flex-wrap justify-between gap-3 items-center"><div><h2 class="text-xl font-bold">Weekly class schedule</h2><p class="muted text-sm">Add theory, practical labs and tutorials.</p></div><button id="classAddBtn" class="btn">＋ Add class</button></div>
+      <div class="overflow-x-auto mt-5"><table class="w-full min-w-[650px] text-sm text-left"><thead class="muted border-b border-white/10"><tr><th class="p-3">Day</th><th class="p-3">Time</th><th class="p-3">Subject</th><th class="p-3">Type</th><th class="p-3">Room</th><th class="p-3">Action</th></tr></thead><tbody id="classRows"></tbody></table></div></div>
+      <div class="glass rounded-2xl p-5"><h3 class="font-bold">Reminder settings</h3><p class="muted text-sm mt-1">The planner checks upcoming classes and displays an alert 15 minutes before start while this page is open.</p><label class="flex items-center gap-2 mt-4 text-sm"><input type="checkbox" id="reminders" checked class="accent-cyan-400"> Enable in-app reminders</label></div>
+    </section>
+
+    <section id="attendance" class="page space-y-5">
+      <div class="glass rounded-2xl p-5"><h2 class="text-xl font-bold">75% attendance tracker</h2><p class="muted text-sm mt-1">Record each class as present or absent. Stay above the required threshold.</p>
+      <form id="attForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mt-5"><input id="attSubject" class="field" placeholder="Subject name" required><select id="attStatus" class="field"><option value="present">Present</option><option value="absent">Absent</option></select><input id="attDate" type="date" class="field" required><button class="btn">Record class</button></form>
+      <div id="attendanceCards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-5"></div></div>
+    </section>
+
+    <section id="focus" class="page space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass rounded-2xl p-6 text-center"><div class="text-xs uppercase tracking-[.2em] text-cyan-300">POMODORO FOCUS ROOM</div><h2 class="font-bold text-xl mt-2">Enter deep work mode</h2><select id="focusSubject" class="field mt-5 max-w-xs mx-auto"><option>Data Structures</option><option>Circuit Theory</option><option>Thermodynamics</option><option>Engineering Mathematics</option><option>Structural Analysis</option><option>Other</option></select>
+        <div class="w-56 h-56 rounded-full ring mx-auto mt-7 grid place-items-center" id="timerRing" style="--p:0%"><div class="w-48 h-48 rounded-full bg-[#101a35] grid place-items-center"><div><div id="timer" class="text-5xl font-extrabold tabular-nums">25:00</div><div id="timerMode" class="muted text-xs mt-2">FOCUS SESSION</div></div></div></div>
+        <div class="flex justify-center gap-2 mt-6"><button id="timerStart" class="btn">Start focus</button><button id="timerReset" class="glass rounded-xl px-4">Reset</button><button id="breakBtn" class="glass rounded-xl px-4">5 min break</button></div><p class="muted text-xs mt-4">A completed 25-minute session is added to your focus analytics.</p></div>
+        <div class="glass rounded-2xl p-6"><h2 class="font-bold text-xl">Focus analytics</h2><p class="muted text-sm mt-1">Completed sessions by subject</p><div id="focusAnalytics" class="space-y-4 mt-6"></div></div>
+      </div>
+    </section>
+
+    <section id="exam" class="page space-y-5">
+      <div class="glass rounded-2xl p-6"><div class="text-xs uppercase tracking-widest text-cyan-300">EXAM STRATEGY AI</div><h2 class="text-xl font-bold mt-2">Build your revision runway</h2><p class="muted text-sm mt-1">Enter your exam date and topics. The planner distributes topics across the available days.</p>
+      <form id="examForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-5"><div><label class="text-xs muted">Exam date</label><input id="examDate" type="date" class="field mt-1" required></div><div><label class="text-xs muted">Available study hours per day</label><input id="examHours" type="number" min="1" max="12" value="3" class="field mt-1" required></div><div class="md:col-span-2"><label class="text-xs muted">Syllabus topics (one per line)</label><textarea id="examTopics" class="field mt-1 min-h-32" placeholder="Arrays and linked lists&#10;Trees and graphs&#10;Sorting and searching" required></textarea></div><button class="btn md:col-span-2">Generate my study strategy ✦</button></form>
+      <div id="examPlan" class="mt-6 space-y-3"></div></div>
+    </section>
+
+    <section id="vault" class="page space-y-5">
+      <div class="glass rounded-2xl p-6"><h2 class="text-xl font-bold">Resource vault</h2><p class="muted text-sm mt-1">Keep notes, PYQs and assignment files organized by branch and semester.</p>
+      <form id="resourceForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-5"><input id="resourceName" class="field" placeholder="Resource title" required><select id="resourceType" class="field"><option>PDF Notes</option><option>Previous Year Questions</option><option>Assignment</option><option>Lab Manual</option></select><select id="resourceSemester" class="field"><option>Semester 1</option><option>Semester 2</option><option>Semester 3</option><option>Semester 4</option><option>Semester 5</option><option>Semester 6</option><option>Semester 7</option><option>Semester 8</option></select><input id="resourceFile" type="file" class="field" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"><button class="btn md:col-span-2">＋ Save resource</button></form>
+      <div id="resourceList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 mt-5"></div><p class="muted text-xs mt-4">Demo note: resource titles and metadata are saved locally. For persistent file storage across devices, connect a backend such as Firebase or Supabase.</p></div>
+    </section>
+
+    <footer class="text-center muted text-xs py-8">Made for ambitious engineering minds · <b class="text-cyan-300">Developed by THE AKKI</b></footer>
+  </main>
+</div>
+<nav class="mobile-nav hidden fixed bottom-0 left-0 right-0 z-50 glass justify-around p-2 border-t border-white/10">
+  <button class="navbtn active text-xs p-2 rounded-lg" data-page="dashboard">⌂<br>Home</button><button class="navbtn text-xs p-2 rounded-lg" data-page="timetable">▦<br>Classes</button><button class="navbtn text-xs p-2 rounded-lg" data-page="attendance">◷<br>Attend</button><button class="navbtn text-xs p-2 rounded-lg" data-page="focus">◎<br>Focus</button><button class="navbtn text-xs p-2 rounded-lg" data-page="vault">▤<br>Vault</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const get = (k, fallback) => { try { return JSON.parse(localStorage.getItem('akki_'+k)) ?? fallback; } catch { return fallback; } };
+const save = (k,v) => localStorage.setItem('akki_'+k,JSON.stringify(v));
+let tasks=get('tasks',[{id:1,text:'Review lecture notes',done:false},{id:2,text:'Solve 10 practice problems',done:false}]);
+let classes=get('classes',[]), attendance=get('attendance',{}), sessions=get('sessions',{}), resources=get('resources',[]), blocks=get('blocks',[]);
+const topics={CS:['Data Structures & Algorithms','Database Management Systems','Operating Systems','Computer Networks'],ECE:['Analog Electronics','Digital Signal Processing','Communication Systems','Microprocessors'],EE:['Circuit Theory','Electrical Machines','Power Systems','Control Systems'],Civil:['Engineering Mechanics','Structural Analysis','Geotechnical Engineering','Fluid Mechanics']};
+const branchThemes={CS:['#6366f1','#06b6d4'],ECE:['#0ea5e9','#a78bfa'],EE:['#eab308','#f97316'],Civil:['#10b981','#38bdf8']};
+function renderTasks(){ $('taskList').innerHTML=tasks.map(t=>`<div class="flex items-center gap-3 p-3 rounded-xl bg-white/[.035]"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})" class="accent-cyan-400 w-4 h-4"><span class="text-sm flex-1 ${t.done?'line-through muted':''}">${esc(t.text)}</span><button onclick="deleteTask(${t.id})" class="muted">×</button></div>`).join('')||'<p class="muted text-sm">No goals yet. Add your first task above.</p>'; $('taskCount').textContent=tasks.filter(t=>t.done).length;$('taskTotal').textContent=tasks.length; }
+function toggleTask(id){tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);save('tasks',tasks);renderTasks();}
+function deleteTask(id){tasks=tasks.filter(t=>t.id!==id);save('tasks',tasks);renderTasks();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('taskForm').onsubmit=e=>{e.preventDefault();tasks.push({id:Date.now(),text:$('taskInput').value,done:false});$('taskInput').value='';save('tasks',tasks);renderTasks();};
+function renderSyllabus(){let b=$('branch').value;$('syllabus').innerHTML=topics[b].map((t,i)=>`<div class="flex gap-3 items-center"><span class="w-8 h-8 rounded-xl bg-indigo-500/20 text-cyan-300 grid place-items-center text-xs font-bold">0${i+1}</span><span class="text-sm">${t}</span></div>`).join('');document.documentElement.style.setProperty('--accent',branchThemes[b][0]);}
+$('branch').value=get('branch','CS');$('branch').onchange=()=>{save('branch',$('branch').value);renderSyllabus();};
+function renderCalendar(){let days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];$('calendar').innerHTML=days.map((d,i)=>`<div class="daycol" data-day="${d}" ondragover="event.preventDefault()" ondrop="dropBlock(event,'${d}')"><div class="text-xs font-bold muted mb-2">${d}</div>${blocks.filter(b=>b.day===d).map(b=>`<div class="studyblock" draggable="true" ondragstart="dragBlock(event,${b.id})"><b>${esc(b.time)}</b><br>${esc(b.subject)}</div>`).join('')}</div>`).join('');}
+window.dragBlock=(e,id)=>e.dataTransfer.setData('id',id);window.dropBlock=(e,day)=>{let id=Number(e.dataTransfer.getData('id'));blocks=blocks.map(b=>b.id===id?{...b,day}:b);save('blocks',blocks);renderCalendar();};
+$('addBlock').onclick=()=>{let subject=prompt('Study subject or topic:');if(!subject)return;let day=prompt('Day (Mon, Tue, Wed, Thu, Fri, Sat, Sun):','Mon');if(!['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].includes(day))return alert('Please enter a valid day abbreviation.');let time=prompt('Time (e.g. 6:00 PM):','6:00 PM')||'Study';blocks.push({id:Date.now(),subject,day,time});save('blocks',blocks);renderCalendar();};
+function renderClasses(){ $('classRows').innerHTML=classes.map(c=>`<tr class="border-b border-white/5"><td class="p-3">${esc(c.day)}</td><td class="p-3">${esc(c.time)}</td><td class="p-3 font-semibold">${esc(c.subject)}</td><td class="p-3">${esc(c.type)}</td><td class="p-3">${esc(c.room||'—')}</td><td class="p-3"><button onclick="removeClass(${c.id})" class="text-rose-300">Remove</button></td></tr>`).join('')||'<tr><td colspan="6" class="p-5 muted">No classes added yet.</td></tr>'; }
+$('classAddBtn').onclick=()=>{let day=prompt('Day (Monday–Sunday):','Monday');if(!day)return;let time=prompt('Start time (24-hour HH:MM):','09:00');if(!time||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time))return alert('Use 24-hour time, e.g. 09:30.');let subject=prompt('Subject:');if(!subject)return;let type=prompt('Type: Theory, Practical, or Tutorial','Theory')||'Theory';let room=prompt('Room / lab (optional):','');classes.push({id:Date.now(),day,time,subject,type,room});save('classes',classes);renderClasses();updateNextClass();};
+window.removeClass=id=>{classes=classes.filter(c=>c.id!==id);save('classes',classes);renderClasses();updateNextClass();};
+function updateNextClass(){let now=new Date(),order=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];let next=null,delta=Infinity;classes.forEach(c=>{let d=order.indexOf(c.day);if(d<0)return;let date=new Date(now);date.setDate(now.getDate()+((d-now.getDay()+7)%7));let [h,m]=c.time.split(':').map(Number);date.setHours(h,m,0,0);if(date<=now)date.setDate(date.getDate()+7);let diff=date-now;if(diff<delta){delta=diff;next={...c,date};}});if(!next){$('nextClassName').textContent='No class scheduled';$('nextClassTime').textContent='Add a class in your timetable.';$('countdown').textContent='--:--:--';return;} $('nextClassName').textContent=next.subject+' · '+next.type;$('nextClassTime').textContent=next.day+' at '+next.time+' · '+(next.room||'Room not set');let mins=Math.floor(delta/60000);$('countdown').textContent=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0')+':'+String(Math.floor(delta/1000)%60).padStart(2,'0');if($('reminders').checked&&delta<=15*60000&&delta>14*60000&&!sessionStorage.getItem('reminded_'+next.id)) {alert('Reminder: '+next.subject+' starts in 15 minutes.');sessionStorage.setItem('reminded_'+next.id,'1');}}
+function renderAttendance(){let names=Object.keys(attendance);$('attendanceCards').innerHTML=names.map(n=>{let a=attendance[n],total=a.present+a.absent,pct=total?Math.round(a.present/total*100):0,canMiss=Math.max(0,Math.floor((a.present/.75)-total)),need=Math.max(0,Math.ceil((.75*total-a.present)/.25));return `<div class="glass tile rounded-2xl p-5"><div class="font-bold">${esc(n)}</div><div class="text-3xl font-extrabold mt-3 ${pct<75?'text-rose-300':'text-emerald-300'}">${pct}%</div><div class="muted text-xs mt-1">${a.present} present · ${a.absent} absent · ${total} total</div><div class="h-2 bg-slate-700/60 rounded-full mt-4 overflow-hidden"><div class="progress h-full" style="width:${Math.min(100,pct)}%"></div></div><div class="text-xs mt-3">${pct>=75?`You can miss up to ${canMiss} consecutive future classes and remain at 75%.`:`Attend the next ${need} classes consecutively to reach 75%.`}</div><button onclick="removeAttendance('${esc(n).replace(/'/g,"\\'")}')" class="text-xs text-rose-300 mt-3">Clear subject</button></div>`;}).join('')||'<p class="muted text-sm">No attendance recorded yet.</p>';let p=names.reduce((s,n)=>s+attendance[n].present,0),t=names.reduce((s,n)=>s+attendance[n].present+attendance[n].absent,0);$('attendanceStat').textContent=t?Math.round(p/t*100)+'%':'—';}
+window.removeAttendance=n=>{delete attendance[n];save('attendance',attendance);renderAttendance();};
+$('attDate').value=new Date().toISOString().slice(0,10);$('attForm').onsubmit=e=>{e.preventDefault();let n=$('attSubject').value.trim();attendance[n]??={present:0,absent:0};attendance[n][$('attStatus').value]++;save('attendance',attendance);$('attSubject').value='';renderAttendance();};
+let duration=25*60,remaining=duration,running=false,interval=null,mode='focus';
+function paintTimer(){let m=Math.floor(remaining/60),s=remaining%60;$('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('timerRing').style.setProperty('--p',((duration-remaining)/duration*100)+'%');}
+function timerStop(){running=false;clearInterval(interval);$('timerStart').textContent='Resume';}
+$('timerStart').onclick=()=>{if(running){timerStop();return;}running=true;$('timerStart').textContent='Pause';interval=setInterval(()=>{remaining--;paintTimer();if(remaining<=0){timerStop();if(mode==='focus'){let s=$('focusSubject').value;sessions[s]=(sessions[s]||0)+1;save('sessions',sessions);renderAnalytics();alert('Focus session complete! Take a short break.');}else alert('Break complete. Ready for another focus session?');},1000);};
+$('timerReset').onclick=()=>{timerStop();mode='focus';duration=1500;remaining=duration;$('timerMode').textContent='FOCUS SESSION';paintTimer();$('timerStart').textContent='Start focus';};
+$('breakBtn').onclick=()=>{timerStop();mode='break';duration=300;remaining=duration;$('timerMode').textContent='SHORT BREAK';paintTimer();$('timerStart').textContent='Start break';};
+function renderAnalytics(){let total=Object.values(sessions).reduce((a,b)=>a+b,0);$('focusAnalytics').innerHTML=Object.entries(sessions).map(([n,v])=>`<div><div class="flex justify-between text-sm mb-2"><span>${esc(n)}</span><b>${v*25} min</b></div><div class="h-2 rounded-full bg-slate-700/60 overflow-hidden"><div class="progress h-full" style="width:${total?v/total*100:0}%"></div></div></div>`).join('')||'<p class="muted text-sm">Your completed sessions will appear here.</p>';let mins=total*25;$('focusStat').textContent=Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'m';$('weekHours').textContent=(mins/60).toFixed(1);$('weekBar').style.width=Math.min(100,mins/(25*60)*100)+'%';}
+$('examForm').onsubmit=e=>{e.preventDefault();let date=new Date($('examDate').value+'T12:00:00'),today=new Date();today.setHours(0,0,0,0);let days=Math.ceil((date-today)/86400000),list=$('examTopics').value.split('\n').map(x=>x.trim()).filter(Boolean),hours=Number($('examHours').value);if(days<1)return alert('Choose an exam date at least one day in the future.');let per=Math.max(1,Math.ceil(list.length/days));$('examPlan').innerHTML=`<div class="p-4 rounded-xl bg-cyan-400/10 border border-cyan-300/20"><b>${days} days · ${list.length} topics</b><p class="muted text-xs mt-1">Aim for ${hours} study hours per day. Reserve the final day for revision and a mock test when possible.</p></div>`+Array.from({length:days},(_,i)=>{let start=i*per,end=Math.min(list.length,start+per),items=list.slice(start,end);if(i===days-1)items=['Full syllabus revision','Practice paper / mock test'];return `<div class="glass rounded-xl p-4"><div class="text-xs text-cyan-300">DAY ${i+1} · ${new Date(today.getTime()+(i+1)*86400000).toLocaleDateString()}</div><div class="font-semibold mt-2">${items.length?items.map(esc).join(' · '):'Practice, revise and solve questions'}</div><div class="muted text-xs mt-1">${hours} hours planned</div></div>`;}).join('');};
+$('resourceForm').onsubmit=e=>{e.preventDefault();let f=$('resourceFile').files[0];resources.push({id:Date.now(),name:$('resourceName').value,type:$('resourceType').value,semester:$('resourceSemester').value,branch:$('branch').value,file:f?.name||''});save('resources',resources);$('resourceName').value='';$('resourceFile').value='';renderResources();};
+function renderResources(){ $('resourceList').innerHTML=resources.map(r=>`<div class="glass rounded-xl p-4"><div class="text-cyan-300 text-xs">${esc(r.type)} · ${esc(r.branch)} · ${esc(r.semester)}</div><div class="font-semibold mt-2">${esc(r.name)}</div><div class="muted text-xs mt-1">${esc(r.file||'No file attached')}</div><button onclick="deleteResource(${r.id})" class="text-rose-300 text-xs mt-3">Remove</button></div>`).join('')||'<p class="muted text-sm">Your vault is empty. Add your first resource above.</p>'; }
+window.deleteResource=id=>{resources=resources.filter(r=>r.id!==id);save('resources',resources);renderResources();};
+function navigate(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));let names={dashboard:'Good evening, engineer ✦',timetable:'Your class timetable',attendance:'Attendance that stays on track',focus:'Your focus room',exam:'Exam strategy builder',vault:'Your resource vault'};$('pageTitle').textContent=names[page];}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+$('themeToggle').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('akki_light',document.body.classList.contains('light'));};
+if(get('light',false))document.body.classList.add('light');
+$('todayDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});renderTasks();renderSyllabus();renderCalendar();renderClasses();renderAttendance();renderAnalytics();renderResources();paintTimer();updateNextClass();setInterval(updateNextClass,1000);
+</script>
+</body>
+</html>
